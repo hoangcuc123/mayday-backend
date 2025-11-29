@@ -51,6 +51,7 @@ export async function login(req, res) {
     const match = await argon2.verify(user.password_hash, password);
 
     if (!match) {
+        console.log("Kiem tra email, matkhau")
         return res.status(401).json({
             message: 'Email hoặc mật khẩu không đúng'
         });
