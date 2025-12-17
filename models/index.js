@@ -16,42 +16,42 @@ const db = {};
 
 let sequelize;
 if (config.use_env_variable) {
-  sequelize = new Sequelize(process.env[config.use_env_variable], config);
+    sequelize = new Sequelize(process.env[config.use_env_variable], config);
 } else {
-  sequelize = new Sequelize(
-    config.database,
-    config.username,
-    config.password,
-    config
-  );
+    sequelize = new Sequelize(
+        config.database,
+        config.username,
+        config.password,
+        config
+    );
 }
 
 const loadModels = async () => {
-  const files = fs
-    .readdirSync(__dirname)
-    .filter(
-      (file) =>
-        file.indexOf(".") !== 0 &&
-        file !== basename &&
-        file.endsWith(".js") &&
-        !file.endsWith(".test.js")
-    );
+    const files = fs
+        .readdirSync(__dirname)
+        .filter(
+            (file) =>
+                file.indexOf(".") !== 0 &&
+                file !== basename &&
+                file.endsWith(".js") &&
+                !file.endsWith(".test.js")
+        );
 
-  for (const file of files) {
-    const fullPath = path.join(__dirname, file);
+    for (const file of files) {
+        const fullPath = path.join(__dirname, file);
 
-    const fileURL = pathToFileURL(fullPath).href;
+        const fileURL = pathToFileURL(fullPath).href;
 
-    const modelModule = await import(fileURL);
+        const modelModule = await import(fileURL);
 
-    const model = modelModule.default(sequelize, Sequelize.DataTypes);
-    db[model.name] = model;
-  }
-  Object.keys(db).forEach((modelName) => {
-    if (typeof db[modelName].associate === "function") {
-      db[modelName].associate(db);
+        const model = modelModule.default(sequelize, Sequelize.DataTypes);
+        db[model.name] = model;
     }
-  });
+    Object.keys(db).forEach((modelName) => {
+        if (typeof db[modelName].associate === "function") {
+            db[modelName].associate(db);
+        }
+    });
 };
 
 await loadModels();

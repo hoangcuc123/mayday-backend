@@ -2,35 +2,39 @@ import express from "express";
 import dotenv from "dotenv";
 dotenv.config();
 
-import db from "./models/index.js";
+import * as dbModule from "./models/index.js";
 import authRoutes from "./routes/AuthRoutes.js";
+import templateRoutes from './routes/TemplateRoutes.js';
+import userRoutes from "./routes/UserRoutes.js";
+
 import errorHandler from "./middlewares/errorHandler.js";
 
+const db = dbModule.default;
 const app = express();
 app.use(express.json());
 
 // routes
 app.use("/api/auth", authRoutes);
+app.use('/api/templates', templateRoutes);
+app.use("/api/users", userRoutes)
 
 // 404 handler
-app.use((req, res, next) => {
+app.use((req, res) => {
     res.status(404).json({ message: `Route ${req.originalUrl} not found` });
 });
 
-// error handler cuối cùng
-app.use(errorHandler);
+// error handler
 app.use(errorHandler);
 
-// sync db & start
 const PORT = process.env.PORT || 3001;
 (async () => {
     try {
         await db.sequelize.authenticate();
-        await db.sequelize.sync();
-        console.log("DB connected");
-        app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+        console.log("DB connected successfully");
+        app.listen(PORT, () => {
+            console.log(`Server running on http://localhost:${PORT}`);
+        });
     } catch (err) {
         console.error("Unable to connect to DB:", err);
     }
 })();
-

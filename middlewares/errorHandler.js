@@ -1,26 +1,26 @@
-const errorHandler = (err, req, res, next) => {
+export default function errorHandler(err, req, res, next) {
+    console.error('ERROR:', err)
 
-    console.error(err.stack);
+    // Mặc định là lỗi server(500) nếu không có status: 400,401,...
+    const statusCode = err.status || 500
+    let message = err.message || 'Internal Server Error'
 
-    const statusCode = err.statusCode ||
-        err.status ||
-        res.statusCode === 200 ? 500 : res.statusCode;
-
-    const response = {
-        message: err.message || 'Lỗi máy chủ',
-    };
-    if (process.env.NODE_ENV === 'development') {
-        response.stack = err.stack;
-        if (err.name === 'SequelizeUniqueConstraintError' && err.errors) {
-            response.message = `Trường ${err.errors[0].path} đã tồn tại.`;
-            response.statusCode = 409; // Conflict
-        }
-    } else {
-        response.message = response.message === 'Lỗi Máy Chủ Nội bộ'
-            ? 'Đã xảy ra lỗi hệ thống.' : response.message;
+    // Nếu là lỗi của JWT thì trả message sau
+    if (err.name === 'TokenExpiredError') {
+        return res.status(401).json({
+            success: false,
+            message: 'Token hết hạn'
+        })
     }
-
-    res.status(statusCode).json(response);
-};
-
-export default errorHandler;
+    if (err.name === 'JsonWebTokenError') {
+        return res.status(401).json({
+            success: false,
+            message: 'Token không hợp lệ'
+        })
+    }
+    // Trả JSON chuẩn
+    return res.status(statusCode).json({
+        success: false,
+        message: message
+    })
+}
